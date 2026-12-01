@@ -34,7 +34,16 @@ hash_password = _auth.hash_password
 verify_password = _auth.verify_password
 create_access_token = _auth.create_access_token
 decode_access_token = _auth.decode_access_token
-public_user = _auth.public_user
+def public_user(doc: dict[str, Any]) -> dict[str, Any]:
+    """The shared public_user plus the investor-access fields: `role`
+    ("subadmin" | "investor" | "") and, for investors, the one crypto_pnl_accounts
+    id they may see (see api/routers/investors.py)."""
+    out = _auth.public_user(doc)
+    out["role"] = str(doc.get("role") or "")
+    if out["role"] == "investor":
+        out["pnl_account_id"] = str(doc.get("pnl_account_id") or "")
+        out["algotest_broker_id"] = str(doc.get("algotest_broker_id") or "")
+    return out
 
 
 def register_user(mongo: Mongo, payload: dict[str, Any]) -> dict[str, Any]:
