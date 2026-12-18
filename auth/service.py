@@ -21,6 +21,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from bson import ObjectId
+from fastapi import HTTPException
 from features import auth as _auth
 
 from shared.db.mongo import Mongo
@@ -50,8 +51,26 @@ def register_user(mongo: Mongo, payload: dict[str, Any]) -> dict[str, Any]:
     return _auth.register_user(mongo.mongo_data, payload)
 
 
+_DUMMY_HASH = _auth.hash_password("timing-equaliser")
+
+
 def authenticate_user(mongo: Mongo, mobile_raw: str, password: str) -> dict[str, Any]:
-    return _auth.authenticate_user(mongo.mongo_data, mobile_raw, password)
+    try:
+        return _auth.authenticate_user(mongo.mongo_data, mobile_raw, password)
+    except HTTPException as exc:
+        # A mobile number that is not registered used to fail faster than a wrong password (no bcrypt ran), which
+        # reveals which numbers have an account. Burn the same bcrypt time for it so both failures look alike.
+        if exc.status_code == 401:
+            raw = (mobile_raw or "").strip()
+            known = mongo.raw[USERS_COLLECTION].find_one({"mobile": raw}, {"_id": 1})
+            if not known:
+                try:
+                    known = mongo.raw[USERS_COLLECTION].find_one({"mobile": normalize_mobile(raw)}, {"_id": 1})
+                except HTTPException:
+                    known = None
+            if not known:
+                verify_password(password, _DUMMY_HASH)
+        raise
 
 
 def get_user_by_id(mongo: Mongo, user_id: str) -> Optional[dict[str, Any]]:
