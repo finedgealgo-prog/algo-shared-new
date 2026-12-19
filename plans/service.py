@@ -505,6 +505,11 @@ class AdminPlanIn(BaseModel):
     # extra billing durations (1 month = price_monthly, 1 year = price_yearly)
     price_quarterly: Optional[float] = None   # 3 months
     price_half_yearly: Optional[float] = None  # 6 months
+    # "actual" (strike-through) price per duration; the price_* fields above are the discounted selling price.
+    # original_yearly (declared with the pricing fields) is the 1-year one.
+    original_monthly: Optional[float] = None
+    original_quarterly: Optional[float] = None
+    original_half_yearly: Optional[float] = None
 
 
 def _normalize_plan_cascade(doc: dict) -> dict:

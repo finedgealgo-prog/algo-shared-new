@@ -225,6 +225,24 @@ _CRYPTO_DEFAULT_PLANS: list[dict[str, Any]] = [
 # finEdge Scanner plans (product="scanner"): a Free tier plus paid 1 / 3 / 6 month and 1 year plans. Only the
 # scanner_* settings (and price/duration) matter for these. The paid ones are seeded INACTIVE with no price —
 # the admin sets the price and switches them on (Admin → Subscription Plans). Seeded once, never over admin edits.
+# Plan-card feature lines for the scanner plans; a leading "!" = not included (shown crossed on the card).
+_SCANNER_FREE_FEATURES = [
+    "Stock & ETF Ranking: Limited formulas",
+    "Stock & ETF Backtest: Limited",
+    "Portfolio: 1 virtual portfolio",
+    "!Access all formulas",
+    "!Unlimited portfolios",
+    "!Add-on: purchase credits for Backtest",
+]
+_SCANNER_PAID_FEATURES = [
+    "Stock (Fundamental) & ETF Ranking: Unlimited",
+    "Stock (Fundamental) & ETF Backtest: 50 credits / month (no carry forward)",
+    "Access all formulas",
+    "Portfolio: Unlimited virtual portfolios",
+    "Add-on: purchase credits for ETF & Stock (Fundamental) Backtest whenever you need more",
+]
+
+
 def _scanner_plan(slug: str, name: str, order: int, billing: str, price_key: str, days_note: str, free: bool) -> dict[str, Any]:
     plan = {k: v for k, v in _SIM_DEFAULT_PLANS[0].items()}  # same field shape as every other plan
     plan.update({
@@ -233,7 +251,7 @@ def _scanner_plan(slug: str, name: str, order: int, billing: str, price_key: str
         "price_oneday": None, "price_monthly": 0 if free else None, "price_quarterly": None, "price_half_yearly": None,
         "original_monthly": None, "original_quarterly": None, "original_half_yearly": None,
         "price_yearly": 0 if free else None, "original_yearly": None, "per_day_monthly": None, "per_day_yearly": None,
-        "card_features": [], "card_inherit_label": None,
+        "card_features": list(_SCANNER_FREE_FEATURES if free else _SCANNER_PAID_FEATURES), "card_inherit_label": None,
         "plan_description": "finEdge Scanner — limited backtests, 1 portfolio, selected formulas." if free else f"finEdge Scanner — {days_note}.",
     })
     return plan
