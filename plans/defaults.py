@@ -231,6 +231,7 @@ def _scanner_plan(slug: str, name: str, order: int, billing: str, price_key: str
         "slug": slug, "plan_name": name, "product": "scanner", "most_popular": False,
         "is_active": free, "has_billing_toggle": False, "sort_order": order, "billing_type": billing,
         "price_oneday": None, "price_monthly": 0 if free else None, "price_quarterly": None, "price_half_yearly": None,
+        "original_monthly": None, "original_quarterly": None, "original_half_yearly": None,
         "price_yearly": 0 if free else None, "original_yearly": None, "per_day_monthly": None, "per_day_yearly": None,
         "card_features": [], "card_inherit_label": None,
         "plan_description": "finEdge Scanner — limited backtests, 1 portfolio, selected formulas." if free else f"finEdge Scanner — {days_note}.",
